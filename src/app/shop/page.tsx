@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { FiFilter, FiX, FiChevronDown } from 'react-icons/fi'
+import { useSearchParams } from 'next/navigation'
+import { FiFilter, FiX, FiChevronDown, FiSearch } from 'react-icons/fi'
 import { motion, AnimatePresence } from 'framer-motion'
 import ProductCard from '@/components/products/ProductCard'
 import { products, categories } from '@/data/products'
@@ -22,17 +23,33 @@ const priceRanges = [
 ]
 
 export default function ShopPage() {
+  const searchParams = useSearchParams()
+  const searchQuery = searchParams.get('q') || ''
+  const categoryParam = searchParams.get('category') || ''
+
   const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedCategory, setSelectedCategory] = useState(categoryParam || 'all')
   const [selectedPrice, setSelectedPrice] = useState('all')
   const [sortBy, setSortBy] = useState('newest')
 
   const filteredProducts = useMemo(() => {
     let result = [...products]
 
+    // Search filter
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase()
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+      )
+    }
+
     // Filter by category
     if (selectedCategory !== 'all') {
-      result = result.filter((p) => p.category.toLowerCase() === selectedCategory)
+      result = result.filter((p) => p.category.toLowerCase().replace(/\s+&\s+/g, '-').replace(/\s+/g, '-') === selectedCategory || p.category.toLowerCase() === selectedCategory)
     }
 
     // Filter by price
@@ -61,7 +78,7 @@ export default function ShopPage() {
     }
 
     return result
-  }, [selectedCategory, selectedPrice, sortBy])
+  }, [selectedCategory, selectedPrice, sortBy, searchQuery])
 
   const clearFilters = () => {
     setSelectedCategory('all')
@@ -79,7 +96,9 @@ export default function ShopPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Shop All Products</h1>
+          <h1 className="text-3xl font-bold text-gray-900">
+            {searchQuery ? `Results for "${searchQuery}"` : 'Shop All Products'}
+          </h1>
           <p className="text-gray-600 mt-1">{filteredProducts.length} products found</p>
         </div>
 
@@ -179,7 +198,9 @@ export default function ShopPage() {
         <div className="flex-1">
           {filteredProducts.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-gray-500 mb-4">No products found matching your filters.</p>
+              <FiSearch className="mx-auto text-gray-300 mb-4" size={48} />
+              <p className="text-gray-500 mb-2">No products found{searchQuery ? ` for "${searchQuery}"` : ''}.</p>
+              <p className="text-gray-400 text-sm mb-4">Try adjusting your search or filters</p>
               <button onClick={clearFilters} className="text-primary-600 font-medium hover:underline">
                 Clear filters
               </button>

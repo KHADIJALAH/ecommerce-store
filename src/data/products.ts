@@ -4,7 +4,7 @@ export const categories: Category[] = [
   { id: '1', name: 'Electronics', slug: 'electronics', image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400', count: 156 },
   { id: '2', name: 'Fashion', slug: 'fashion', image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400', count: 243 },
   { id: '3', name: 'Home & Living', slug: 'home-living', image: 'https://images.unsplash.com/photo-1484101403633-562f891dc89a?w=400', count: 128 },
-  { id: '4', name: 'Sports', slug: 'sports', image: 'https://images.unsplash.com/photo-1461896836934- voices?w=400', count: 89 },
+  { id: '4', name: 'Sports', slug: 'sports', image: 'https://images.unsplash.com/photo-1461896836934-d7ada57e7b23?w=400', count: 89 },
   { id: '5', name: 'Beauty', slug: 'beauty', image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400', count: 167 },
   { id: '6', name: 'Books', slug: 'books', image: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=400', count: 234 },
 ]

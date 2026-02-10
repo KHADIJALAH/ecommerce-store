@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { FiShoppingBag, FiHeart, FiSearch, FiMenu, FiX, FiUser } from 'react-icons/fi'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useCartStore } from '@/store/cart-store'
 import { useWishlistStore } from '@/store/wishlist-store'
+import { useHydration } from '@/hooks/useHydration'
 
 const navLinks = [
   { name: 'Home', href: '/' },
@@ -18,8 +20,23 @@ const navLinks = [
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const { getTotalItems, toggleCart } = useCartStore()
   const { items: wishlistItems } = useWishlistStore()
+  const hydrated = useHydration()
+  const router = useRouter()
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (searchQuery.trim()) {
+      router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`)
+      setIsSearchOpen(false)
+      setSearchQuery('')
+    }
+  }
+
+  const cartCount = hydrated ? getTotalItems() : 0
+  const wishlistCount = hydrated ? wishlistItems.length : 0
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
@@ -62,9 +79,9 @@ export default function Navbar() {
               className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-full transition-all relative"
             >
               <FiHeart size={20} />
-              {wishlistItems.length > 0 && (
+              {wishlistCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                  {wishlistItems.length}
+                  {wishlistCount}
                 </span>
               )}
             </Link>
@@ -74,9 +91,9 @@ export default function Navbar() {
               className="p-2 text-gray-600 hover:text-primary-600 hover:bg-gray-100 rounded-full transition-all relative"
             >
               <FiShoppingBag size={20} />
-              {getTotalItems() > 0 && (
+              {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary-500 text-white text-xs rounded-full flex items-center justify-center">
-                  {getTotalItems()}
+                  {cartCount}
                 </span>
               )}
             </button>
@@ -107,17 +124,19 @@ export default function Navbar() {
               exit={{ height: 0, opacity: 0 }}
               className="border-t"
             >
-              <div className="py-4">
+              <form onSubmit={handleSearch} className="py-4">
                 <div className="relative">
                   <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search for products..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-12 pr-4 py-3 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-500"
                     autoFocus
                   />
                 </div>
-              </div>
+              </form>
             </motion.div>
           )}
         </AnimatePresence>
@@ -143,6 +162,20 @@ export default function Navbar() {
                   {link.name}
                 </Link>
               ))}
+              <Link
+                href="/account"
+                onClick={() => setIsMenuOpen(false)}
+                className="block py-2 text-gray-600 hover:text-primary-600 font-medium"
+              >
+                My Account
+              </Link>
+              <Link
+                href="/wishlist"
+                onClick={() => setIsMenuOpen(false)}
+                className="block py-2 text-gray-600 hover:text-primary-600 font-medium"
+              >
+                Wishlist
+              </Link>
             </div>
           </motion.div>
         )}

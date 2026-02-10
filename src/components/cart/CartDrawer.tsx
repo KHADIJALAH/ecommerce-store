@@ -1,15 +1,18 @@
 'use client'
 
-import { Fragment } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiX, FiMinus, FiPlus, FiTrash2, FiShoppingBag } from 'react-icons/fi'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useCartStore } from '@/store/cart-store'
 import { formatPrice } from '@/lib/utils'
+import { useHydration } from '@/hooks/useHydration'
 
 export default function CartDrawer() {
   const { items, isOpen, setCartOpen, removeItem, updateQuantity, getTotalPrice, getSavings } = useCartStore()
+  const hydrated = useHydration()
+
+  if (!hydrated) return null
 
   return (
     <AnimatePresence>
